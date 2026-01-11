@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 신년 축복 말씀</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;700&family=Nanum+Myeongjo:wght@700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Pretendard', sans-serif; margin: 0; overflow: hidden; }
+        .serif { font-family: 'Nanum Myeongjo', serif; }
+        
+        .bg-gradient-animate {
+            background: linear-gradient(-45deg, #ff9a9e, #fad0c4, #a1c4fd, #c2e9fb);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1);
+        }
+
+        .hidden { display: none; }
+        
+        .fade-in { animation: fadeIn 0.6s ease-out forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="bg-gradient-animate p-6">
+    <div class="max-w-md w-full">
+        <div id="intro-card" class="glass p-10 text-center fade-in">
+            <div class="mb-6 flex justify-center">
+                <div class="bg-white/80 p-5 rounded-full shadow-inner">
+                    <i data-lucide="sun" class="text-orange-400 w-10 h-10"></i>
+                </div>
+            </div>
+            <h1 class="text-4xl font-bold text-gray-800 mb-3 tracking-tight">2026 축복</h1>
+            <p class="text-gray-600 mb-10 leading-relaxed font-medium">
+                기도하는 마음으로<br/>
+                올해의 약속을 뽑아보세요.
+            </p>
+            <button onclick="drawCard()" class="w-full bg-gray-800 text-white font-bold py-5 rounded-2xl shadow-xl hover:bg-gray-700 transition-all active:scale-95 mb-4">
+                말씀 카드 뽑기
+            </button>
+            <div class="pt-6 border-t border-gray-200/50 mt-4">
+                <p class="text-[11px] text-gray-400 font-bold uppercase tracking-[0.2em]">
+                    Developed by Nathanban
+                </p>
+            </div>
+        </div>
+
+        <div id="result-card" class="hidden space-y-6 fade-in">
+            <div class="glass p-8 md:p-10 relative border border-white/60">
+                <div class="text-center">
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/80 text-gray-500 text-[10px] font-black mb-8 shadow-sm">
+                        <i data-lucide="sparkles" class="w-3 h-3 text-yellow-500"></i>
+                        HOLY PROMISE 2026
+                    </div>
+                    <h2 id="bible-ref" class="serif text-2xl text-gray-800 mb-6 font-bold leading-tight"></h2>
+                    <div class="w-10 h-0.5 bg-gray-300 mx-auto mb-8"></div>
+                    <div class="min-h-[160px] flex items-center">
+                        <p id="bible-text" class="text-xl leading-relaxed text-gray-700 serif text-center w-full break-keep italic font-semibold"></p>
+                    </div>
+                    <div class="w-10 h-0.5 bg-gray-300 mx-auto mt-8 mb-6"></div>
+                    
+                    <p class="text-xs font-semibold text-gray-400 tracking-wider uppercase mb-2">Your Word for this year</p>
+                    <p class="text-[10px] text-gray-400 leading-relaxed break-keep max-w-[280px] mx-auto">
+                        이 예언의 말씀을 읽는 자와 듣는 자들과 그 가운데 기록한 것을 지키는 자들이 복이 있나니 때가 가까움이라 (계 1:3)
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-3">
+                <button id="retry-btn" onclick="redraw()" class="w-full bg-white/80 hover:bg-white text-gray-800 font-bold py-4 rounded-2xl transition-all shadow-md flex items-center justify-center gap-2 border border-white">
+                    <i data-lucide="refresh-cw" class="w-4 h-4 text-pink-500"></i>
+                    다른 말씀 뽑기 (<span id="count-display">1</span>/3)
+                </button>
+                <button id="home-btn" onclick="goHome()" class="hidden w-full bg-gray-800 text-white font-bold py-4 rounded-2xl transition-all shadow-xl flex items-center justify-center gap-2">
+                    <i data-lucide="home" class="w-4 h-4"></i>
+                    처음으로 돌아가기
+                </button>
+            </div>
+            <div class="text-center text-[10px] text-gray-500/80 font-bold tracking-widest uppercase">
+                Developed by Nathanban
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 말씀 데이터
+    const blessings = [
+        { reference: "시 37:3-6", text: "야훼를 의뢰하여 선을 행하라 땅에 거하여 그의 성실로 식물을 삼을 지어다 또 야훼를 기뻐하라 저가 네 마음의 소원을 이루어 주시리로다 너의 길을 야훼께 맡기라 저를 의지하면 저가 이루시고 네 의를 빛 같이 나타내시며 네 공의를 정오의 빛같이 하시리로다" },
+        { reference: "렘 29:11-13", text: "나 야훼가 말하노라 너희를 향한 생각은 내가 아나니 재앙이 아니라 곧 평안이요 너희 장래에 소망을 주려하는 생각이라 너희는 내게 부르짖으며 와서 내게 기도하면 내가 너희를 찾을 것이요 너희가 전심으로 나를 찾고 찾으면 나를 만나리라" },
+        { reference: "요삼 1:2", text: "사랑하는 자여 네 영혼이 잘 됨같이 네가 범사가 잘 되고 강건하기를 내가 간구하노라" },
+        { reference: "시 84:11-12", text: "야훼 하나님은 해요 방패시라 야훼께서 은혜와 영화를 주시니 정직히 행하는 자에게 좋은 것을 아끼지 아니하실 것임이니이다 만군의 야훼여 주께 의지하는 자는 복이 있나이다" },
+        { reference: "욥 22:21, 28", text: "너는 하나님과 화목하고 평안하라 그리하면 복이 네게 임하리라 네가 무엇을 경영하면 이루어질 것이요 네 길에 빛이 비취리라" },
+        { reference: "말 3:10", text: "만군의 야훼가 이르노라 너희의 온전한 십일조를 창고에 들여 나의 집에 양식이 있게 하고 그것으로 나를 시험하여 내가 하늘 문을 열고 너희에게 복을 쌓을 곳이 없도록 붓지 아니하나 보라" },
+        { reference: "습 3:17", text: "너의 하나님 야훼가 너의 가운데 계시니 그는 구원을 베푸실 전능자시라 그가 너로 인하여 기쁨을 이기지 못하여 너를 잠잠히 사랑하시며 너로 인하여 즐거이 부르며 기뻐하시리라" },
+        { reference: "시 115:13-15", text: "대소무론하고 야훼를 경외하는 자에게 복을 주리로다 야훼께서 너희 곧 너희와 또 너희 자손을 더욱 번창케 하시기를 원하노라 너희는 천지를 지으신 야훼께 복을 받는 자로다" },
+        { reference: "렘 33:2-3", text: "일을 행하시는 야훼 그것을 지어 성취하는 야훼 그 이름을 야훼라 하는 자가 이같이 이르노라 너는 내게 부르짖으라 내가 네게 응답하겠고 네가 알지 못하는 크고 비밀한 일을 네게 보이리라" },
+        { reference: "시 92:12-13", text: "의인은 종려나무같이 번성하며 레바논의 백향목 같이 발육하리로다 야훼의 집에 심겼음이여 우리 하나님의 궁정에서 흥왕하리로다" },
+        { reference: "마 5:3-5", text: "심령이 가난한 자는 복이 있나니 천국이 저희 것임이요 애통하는 자는 복이 있나니 저희가 위로를 받을 것임이요 온유한 자는 복이 있나니 저희가 땅을 기업으로 받을 것임이요" },
+        { reference: "갈 3:29", text: "너희가 그리스도께 속한 자면 곧 아브라함의 자손요 약속대로 유업을 이을 자니라" },
+        { reference: "시 23:1-3", text: "여호와는 나의 목자시니 내가 부족함이 없으리로다 그가 나를 푸른 초장에 누이시며 쉴 만한 물가으로 인도하시는도다" },
+        { reference: "골 2:2-3", text: "이는 저희로 마음에 위안을 받고 사랑 안에서 연합하여 원만한 이해의 모든 부요에 이르러 하나님의 비밀인 그리스도를 깨닫게 하려 함이라 그 안에는 지혜와 지식의 모든 보화가 감취어 있느니라" },
+        { reference: "히 11:6", text: "믿음이 없이는 기쁘시게 못하나니 하나님께 나아가는 자는 반드시 그가 계신 것과 또한 그가 자기를 찾는 자들에게 상 주시는 이심을 믿어야 할지니라" },
+        { reference: "창 22:17", text: "내가 네게 큰 복을 주고 네 씨로 크게 성하여 하늘의 별과 같고 바닷가의 모래와 같게 하리니 네 씨가 그 대적의 문을 얻으리라" },
+        { reference: "벧전 3:8-9", text: "너희가 다 마음을 같이하여 체휼하며 형제를 사랑하며 불쌍히 여기며 겸손하며 악을 악으로 욕을 욕으로 갚지 말고 도리어 복을 빌라 이를 위하여 너희가 부르심을 입었나니 이는 복을 유업으로 받게 하려 하심이라" },
+        { reference: "시 91:14-16", text: "하나님이 가라사대 저가 나를 사랑한즉 내가 저를 건지리라 저가 내 이름을 안즉 내가 저를 높리라 저가 내게 간구하리니 내가 응답하리라 저희 환난 때에 내가 저와 함께 하여 저를 건지고 영화롭게 하리라 내가 장수함으로 저를 만족케 하며 나의 구원으로 보이리라" },
+        { reference: "롬 8:32", text: "자기 아들을 아끼지 아니하시고 우리 모든 사람을 위하여 내어주신 이가 어찌 그 아들과 함께 모든 것을 우리에게 은사로 주지 아니하시겠느뇨" },
+        { reference: "고후 9:8", text: "하나님이 능히 모든 은혜를 너희에게 넘치게 하시나니 이는 너희로 모든 일에 항상 모든 것이 넉넉하여 모든 착한 일을 넘치게 하게 하려 하심이라" },
+        { reference: "약 1:25", text: "자유하게 하는 온전한 율법을 들여다보고 있는 자는 듣고 잊어버리는 자가 아니요 실행하는 자니 이 사람이 그 행하는 일에 복을 받으리라" },
+        { reference: "시 145:18-19", text: "야훼께서 자기에게 간구하는 모든 자 곧 진실하게 간구하는 모든 자에게 가까이 하시는도다 저는 자기를 경외하는 자의 소원을 이루시며 또 저희 부르짖음을 들으사 구원하시리로다" },
+        { reference: "시 112:1-3", text: "할렐루야 야훼를 경외하며 그 계명을 크게 즐거워하는 자는 복이 있도다 그 후손이 땅에서 강성함이여 정직자의 후대가 복이 있으리로다 부요와 재물이 그 집에 있음이여 그 의가 영원히 있으리로다" },
+        { reference: "삼하 7:9", text: "네가 어디를 가든지 내가 너와 함께 있어 네 모든 대적을 네 앞에서 멸하였은즉 세상에서 존귀한 자의 이름같이 존귀케 만들어 주리라" },
+        { reference: "시 128:1-2", text: "야훼를 경외하며 그 도에 행하는 자마다 복이 있도다 네가 네 손이 수고한 대로 먹을 것이라 네가 복되고 형통하리로다" },
+        { reference: "신 4:40", text: "오늘 내가 네게 명하는 야훼의 규례와 명령을 지키라 너와 네 후손이 복을 받아 네 하나님 야훼께서 네게 주시는 땅에서 한없이 오래 살리라" },
+        { reference: "잠 3:3-4", text: "인자와 진리로 네게서 떠나지 않게 하고 그것을 네 목에 매며 네 마음 판에 새기라 그리하면 네가 하나님과 사람 앞에서 귀중히 여김을 받으리라" },
+        { reference: "마 16:19", text: "내가 천국 열쇠를 네게 주리니 네가 땅에서 무엇이든지 매면 하늘에서도 매일 것이요 네가 땅에서 무엇이든지 풀면 하늘에서도 풀리리라" },
+        { reference: "창 12:2", text: "내가 너로 큰 민족을 이루고 네게 복을 주어 네 이름을 창대케 하리니 너는 복의 근원이 될지라" },
+        { reference: "막 11:24", text: "무엇이든지 기도하고 구한 것은 받은 줄로 믿으라 그리하면 너희에게 그대로 되리라" },
+        { reference: "사 33:6", text: "너의 시대에 평안함이 있으니 구원과 지혜와 지식이 풍성할 것이니 야훼를 경외함이 너의 보배니라" },
+        { reference: "요 7:37-38", text: "누구든지 목마르거든 내게로 와서 마셔라 나를 믿는 자는 성경에 이름과 같이 그 배에서 생수의 강이 흘러나리라" },
+        { reference: "왕상 2:3", text: "네 하나님 야훼의 명령을 지켜 그 길을 행하여 그 법률과 계명과 율례와 증거를 모세의 율법에 기록된 대로 지키라 그리하면 네가 무릇 무엇을 하든지 어디로 가든지 형통할지라" },
+        { reference: "신 28:12-13", text: "야훼께서 너를 위하여 하늘의 아름다운 보고를 열으사 네 땅에 때를 비를 내리시고 네 손으로 하는 모든 일에 복을 주시리니 네가 많은 민족에게 꾸어 줄지라도 너는 꾸지 아니할 것이요 야훼께서 너로 머리가 되고 꼬리가 되지 않게 하시며 위에만 있고 아래에 있지 않게 하시리니" },
+        { reference: "요 15:16", text: "너희가 나를 택한 것이 아니요 내가 너희를 택하여 세웠나니 이는 너희로 가서 과실을 맺게 하고 또 너희 과실이 항상 있게 하여 내 이름으로 아버지께 무엇을 구하든지 다 받게 하려 함이니라" },
+        { reference: "시 2:7-8", text: "너는 내 아들이라 오늘날 내가 너를 낳았도다 내게 구하라 내가 열방을 유업으로 주리니 네 소유가 땅 끝까지 이르리로다" },
+        { reference: "요 13:14, 17", text: "내가 주와 또는 선생이 되어 너희 발을 씻겼으니 너희도 서로 발을 씻기는 것이 옳으니라 너희가 이것을 알고 행하면 복이 있으리라" },
+        { reference: "사 56:2", text: "안식일을 지켜 더럽히지 아니하며 그의 손을 금하여 모든 악을 행하지 아니하여야 하나니 이와 같이 하는 사람, 이와 같이 굳게 잡는 사람은 복이 있느니라" },
+        { reference: "시 21:2-3", text: "그 마음의 소원을 주셨으며 그 입술의 구함을 거절치 아니하셨나이다 주의 아름다운 복으로 저를 영접하시고 정금 면류관을 그 머리에 씌우셨나이다" },
+        { reference: "사 55:2", text: "너희가 어찌하여 양식 아닌 것을 위하여 은을 달아 주며 배부르게 못할 것을 위하여 수고하느냐 나를 청종하라 그리하면 너희가 좋은 것을 먹을 것이며 너희 마음이 기름진 것으로 즐거움을 얻으리라" },
+        { reference: "시 29:2, 11", text: "야훼의 이름에 합당한 영광을 돌리며 거룩한 옷을 입고 야훼께 경배할지어다 야훼께서 자기 백성에게 힘을 주심이여 야훼께서 자기 백성에게 평강의 복을 주시리로다" },
+        { reference: "잠 11:24-25", text: "흩어 구제하여도 더욱 부하게 되는 일이 있나니 과도히 아껴도 가난하게 될 뿐이니라 구제를 좋아하는 자는 풍족하여질 것이요 남을 윤택하게 하는 자는 윤택하여지리라" },
+        { reference: "신 26:19", text: "야훼께서 너의 칭찬과 명예와 영광으로 그 지으신 모든 민족 위에 뛰어나게 하시고 그 말씀하신 대로 너로 네 하나님 야훼의 성민이 되게 하시리라" },
+        { reference: "여호수아 1:8", text: "이 율법책을 네 입에서 떠나지 말게 하며 주야로 그것을 묵상하여 그 안에 기록된 대로 다 지켜 행하라 그리하면 네길이 평탄하게 될 것이며 네가 형통하리라" },
+        { reference: "빌 4:6-7", text: "아무 것도 염려하지 말고 오직 모든 일에 기도와 간구로 너희 구할 것을 감사함으로 하나님께 아뢰라 그리하면 모든 지각에 뛰어난 하나님의 평강이 그리스도 예수 안에서 너희 마음과 생각을 지키시리라" },
+        { reference: "딤전 6:17-18", text: "네가 이 세대에 부한 자들을 명하여 마음을 높이지 말고 정함이 없는 재물에 소망을 두지 말고 오직 우리에게 모든 것을 후히 주사 누리게 하시는 하나님께 두며 선한 일을 행하고 선한 사업에 부하고 나눠주기를 좋아하며 동정하는 자가 되게 하라" },
+        { reference: "잠 8:17-19", text: "나를 사랑하는 자들이 나의 사랑을 입으며 나를 간절히 찾는 자가 나를 만날 것이니라 부귀와 내게 있고 장구한 재물과 의도 그러하니라 내 열매는 금이나 정금보다 나으며 내 소득은 천은보다 나으니라" },
+        { reference: "사 54:2", text: "네 장막터를 넓히며 네 처소의 휘장을 아끼지 말고 널리 펴되 너의 줄을 길게 하며 너의 말뚝을 견고히 할지어다" },
+        { reference: "요 6:35", text: "예수께서 가라사대 내가 곧 생명의 떡이니 내게 오는 자는 결코 주리지 아니할 터이요 나를 믿는 자는 영원히 목마르지 아니하리라" },
+        { reference: "출 19:5-6", text: "세계가 다 내게 속하였나니 너희가 내 말을 잘 듣고 내 언약을 지키면 너희는 열국 중에서 내 소유가 되겠고 너희가 내게 대하여 제사장 나라가 되며 거룩한 백성이 되리라" },
+        { reference: "마 25:21", text: "잘 하였도다 착하고 충성된 종아 네가 작은 일에 충성하였으매 내가 많은 것으로 네게 맡기리니 네 주인의 즐거움에 참여할지어다" },
+        { reference: "잠 16:3", text: "너의 행사를 야훼께 맡기라 그리하면 너의 경영하는 것이 이루리라" },
+        { reference: "신 5:16", text: "너는 너의 하나님 야훼의 명한 대로 네 부모를 공경하라 그리하면 너의 하나님 야훼가 네게 준 땅에서 네가 생명이 길고 복을 누리리라" },
+        { reference: "시 146:5", text: "야곱의 하나님으로 자기 도움을 삼으며 야훼 자기 하나님에게 소망을 두는 자는 복이 있도다" },
+        { reference: "삼하 7:29", text: "종의 집에 복을 주사 주 앞에 영원히 있게 하옵소서 주의 은혜로 종의 집이 영원히 복을 받게 하옵소서" },
+        { reference: "롬 10:9-10", text: "네가 만일 네 입으로 예수를 주로 시인하며 또 하나님께서 그를 죽은 자 가운데서 살리신 것을 네 마음에 믿으면 구원을 얻으리니 사람이 마음에 믿어 의에 이르고 입술로 시인하여 구원을 얻으리니" },
+        { reference: "행 4:12", text: "다른 이로써는 구원을 얻을 수 없나니 천하 인간에 구원을 얻을 만한 다른 이름을 우리에게 주신 일이 없음이니라 하였더라" },
+        { reference: "요 1:12", text: "영접하는 자 곧 그 이름을 믿는 자들에게는 하나님의 자녀가 되는 권세를 주셨으니" },
+        { reference: "사 50:4", text: "주 야훼께서 학자의 혀를 내게 주사 나를 곤핍한 자를 말로 어떻게 도와줄 줄 알게 하시고 아침마다 깨우치시되 나의 귀를 깨우치시사 학자같이 알아듣게 하시는도다" },
+        { reference: "사 49:5", text: "나는 야훼의 보시기에 존귀한 자라 나의 하나님이 나의 힘이 되셨도다" },
+        { reference: "사 45:22", text: "땅 끝의 모든 백성아 나를 앙망하라 그리하면 구원을 얻으리라 나는 하나님이라 다른 이가 없음이니라" },
+        { reference: "잠 10:27", text: "야훼를 경외하면 장수하느니라" },
+        { reference: "시 73:28", text: "하나님께 가까이 함이 내게 복이라 내가 주 야훼를 나의 피난처로 삼아 주의 모든 행사를 전파하리이다" },
+        { reference: "잠 22:29", text: "네가 자기 사업에 근실한 사람을 보았느냐 이러한 사람은 왕 앞에 설 것이요 천한 자 앞에 서지 아니하리라" },
+        { reference: "시 28:7", text: "야훼는 나의 힘과 나의 방패시니 내 마음이 저를 의지하여 도움을 얻었도다 그러므로 내 마음이 크게 기뻐하며 내 노래로 저를 찬송하리로다" },
+        { reference: "시 34:7", text: "야훼의 사자가 주를 경외하는 자를 둘러 진 치고 저희를 건지시는도다" },
+        { reference: "요 8:31-32", text: "너희가 내 말에 거하면 참 내 제자가 되고 진리를 알지니 진리가 너희를 자유케 하리라" },
+        { reference: "요 14:13", text: "너희가 내 이름으로 무엇을 구하든지 내가 시행하리니 이는 아버지로 하여금 아들을 인하여 영광을 얻으시게 하려 함이니라" },
+        { reference: "시 42:11", text: "내 영혼아 네가 어찌하여 낙망하며 어찌하여 내 속에서 불안하여 하는고 너는 하나님을 바라라 나는 내 얼굴을 도우시는 내 하나님을 오히려 찬송하리로다" },
+        { reference: "신 8:18", text: "네 하나님 여호와를 기억하라 그가 네게 재물 얻을 능을 주셨음이라" },
+        { reference: "요 16:13", text: "그러하나 진리의 성령이 오시면 그가 너희를 모든 진리 가운데로 인도하시리니 그가 자의로 말하지 않고 오직 듣는 것을 말하시며 장래 일을 너희에게 알리시리라" },
+        { reference: "시 37:23-24", text: "야훼께서 사람의 걸음을 정하시고 그 길을 기뻐하시나니 저는 넘어지나 아주 엎드러지지 아니함은 야훼께서 손으로 붙드심이로다" },
+        { reference: "시 91:11-12", text: "저가 너를 위하여 그 사자들을 명하사 네 모든 길에 너를 지키게 하심이라 저희가 그 손으로 너를 붙들어 발이 돌에 부딪히지 않게 하리로다" },
+        { reference: "대하 16:9", text: "야훼의 눈은 온 땅을 두루 감찰하사 전심으로 자기에게 향하는 자를 위하여 능력을 베푸시나니" }
+    ];
+
+    let drawCount = 0;
+
+    window.onload = () => {
+        lucide.createIcons();
+    };
+
+    function showBlessing() {
+        const randomIndex = Math.floor(Math.random() * blessings.length);
+        const blessing = blessings[randomIndex];
+        
+        document.getElementById('bible-ref').innerText = blessing.reference;
+        document.getElementById('bible-text').innerText = `"${blessing.text}"`;
+        document.getElementById('count-display').innerText = drawCount;
+        
+        lucide.createIcons();
+    }
+
+    function drawCard() {
+        drawCount = 1;
+        document.getElementById('intro-card').classList.add('hidden');
+        document.getElementById('result-card').classList.remove('hidden');
+        showBlessing();
+    }
+
+    function redraw() {
+        if (drawCount < 3) {
+            drawCount++;
+            showBlessing();
+            if (drawCount === 3) {
+                document.getElementById('retry-btn').classList.add('hidden');
+                document.getElementById('home-btn').classList.remove('hidden');
+            }
+        }
+    }
+
+    function goHome() {
+        drawCount = 0;
+        document.getElementById('intro-card').classList.remove('hidden');
+        document.getElementById('result-card').classList.add('hidden');
+        document.getElementById('retry-btn').classList.remove('hidden');
+        document.getElementById('home-btn').classList.add('hidden');
+        lucide.createIcons();
+    }
+</script>
+
+</body>
+</html>
